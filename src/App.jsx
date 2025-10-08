@@ -3,6 +3,7 @@ import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import LandingPage from './pages/LandingPage';
 import ResumeAnalyser from './pages/ResumeAnalyser';
 import Question from './pages/Question';
+import DarkModeProvider from './context/DarkModeContext';
 import Login from './pages/Login';
 import Quiz from './pages/Quiz';
 import Signup from './pages/Signup';
@@ -11,6 +12,7 @@ import Dashboard from './pages/Dashboard';
 
 function App() {
   return (
+    <DarkModeProvider>
     <Router>
       <Routes>
         <Route path="/" element={<LandingPage />} />
@@ -23,6 +25,7 @@ function App() {
         <Route path="/dashboard" element={<Dashboard />} />
       </Routes>
     </Router>
+    </DarkModeProvider>
   );
 }
 

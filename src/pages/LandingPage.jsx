@@ -1,39 +1,9 @@
-import React, { useState, useEffect } from 'react';
+import React from 'react';
+import { useDarkMode } from '../context/DarkModeContext.jsx';
 
 const LandingPage = () => {
-  // Always start in light mode (false)
-  const [darkMode, setDarkMode] = useState(false);
-
-  // Apply dark mode when state changes
-  useEffect(() => {
-    const root = document.documentElement;
-    if (darkMode) {
-      root.classList.add('dark');
-      localStorage.setItem('theme', 'dark');
-      console.log('✅ DARK MODE ON');
-    } else {
-      root.classList.remove('dark');
-      localStorage.setItem('theme', 'light');
-      console.log('✅ LIGHT MODE ON');
-    }
-  }, [darkMode]);
-
-  // Load ONLY the saved preference from localStorage (ignore system preference)
-  useEffect(() => {
-    const savedTheme = localStorage.getItem('theme');
-    
-    // Only switch to dark mode if user previously selected it
-    if (savedTheme === 'dark') {
-      setDarkMode(true);
-    }
-    // If no saved preference or 'light', stay in light mode
-  }, []);
-
-  // Toggle between light and dark
-  const toggleDarkMode = () => {
-    console.log('🔄 TOGGLE CLICKED - Current mode:', darkMode ? 'Dark' : 'Light');
-    setDarkMode(!darkMode);
-  };
+  // Use the dark mode context hook instead of local state
+  const { darkMode, toggleDarkMode } = useDarkMode();
 
   const roles = [
     {

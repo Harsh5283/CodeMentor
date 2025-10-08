@@ -1,25 +1,63 @@
 import React, { useState } from "react";
+import { useDarkMode } from '../context/DarkModeContext';
 
 export default function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-
+  
+  // Use the dark mode context hook
+  const { darkMode, toggleDarkMode } = useDarkMode();
   return (
-    <div className="min-h-screen bg-[#f8f9fd] flex flex-col">
+    <div className="min-h-screen bg-[#f8f9fd] dark:bg-gray-900 flex flex-col">
       {/* Header */}
-      <header className="px-8 py-6 flex justify-between items-center bg-white border-b border-gray-100">
-        <span className="text-[1.7rem] font-bold text-[#4f27ce]">CodeMentor</span>
-        <button className="p-2 text-gray-400 hover:bg-gray-100 rounded-full transition-colors">
-          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707" />
-          </svg>
+      <header className="px-8 py-6 flex justify-between items-center bg-white dark:bg-gray-800 border-b border-gray-100 dark:border-gray-700">
+        <span className="text-[1.7rem] font-bold text-[#4f27ce] dark:text-[#a389db]">CodeMentor</span>
+        
+        {/* Dark Mode Toggle Button */}
+        <button 
+          onClick={toggleDarkMode}
+          type="button"
+          className="p-2 text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-full transition-colors"
+          aria-label="Toggle dark mode"
+        >
+          {darkMode ? (
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              fill="none"
+              viewBox="0 0 24 24"
+              strokeWidth={1.5}
+              stroke="currentColor"
+              className="w-5 h-5 text-yellow-400"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z"
+              />
+            </svg>
+          ) : (
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              fill="none"
+              viewBox="0 0 24 24"
+              strokeWidth={1.5}
+              stroke="currentColor"
+              className="w-5 h-5 text-gray-700"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z"
+              />
+            </svg>
+          )}
         </button>
       </header>
 
       {/* Content */}
       <main className="flex flex-1 items-stretch">
         {/* Left Side Block */}
-        <section className="w-1/2 min-h-full bg-[#d4cbe1] flex flex-col justify-center items-center text-center px-4">
+        <section className="w-1/2 min-h-full bg-[#d4cbe1] dark:bg-gradient-to-b dark:from-purple-900 dark:to-purple-800 flex flex-col justify-center items-center text-center px-4">
           <div className="max-w-lg mx-auto">
             <h1 className="text-4xl font-bold text-white mb-6 leading-tight">
               Unlock Your Interview Potential
@@ -31,17 +69,17 @@ export default function Login() {
         </section>
 
         {/* Right: Login Form */}
-        <section className="w-1/2 min-h-full bg-[#f8f9fd] flex flex-col justify-center px-4">
+        <section className="w-1/2 min-h-full bg-[#f8f9fd] dark:bg-gray-900 flex flex-col justify-center px-4">
           <div className="max-w-md mx-auto w-full">
-            <h2 className="text-3xl font-bold text-gray-900 mb-2 mt-2">Welcome Back!</h2>
-            <p className="text-gray-400 mb-4">Log in to continue your journey.</p>
+            <h2 className="text-3xl font-bold text-gray-900 dark:text-white mb-2 mt-2">Welcome Back!</h2>
+            <p className="text-gray-400 dark:text-gray-500 mb-4">Log in to continue your journey.</p>
             <form className="space-y-5 mb-2">
               <input
                 type="email"
                 placeholder="Email"
                 value={email}
                 onChange={e => setEmail(e.target.value)}
-                className="w-full rounded-xl border border-gray-300 px-5 py-4 bg-white text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#a389db] text-base"
+                className="w-full rounded-xl border border-gray-300 dark:border-gray-600 px-5 py-4 bg-white dark:bg-gray-800 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-[#a389db] dark:focus:ring-[#8959d1] text-base"
                 autoComplete="email"
               />
               <input
@@ -49,29 +87,29 @@ export default function Login() {
                 placeholder="Password"
                 value={password}
                 onChange={e => setPassword(e.target.value)}
-                className="w-full rounded-xl border border-gray-300 px-5 py-4 bg-white text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#a389db] text-base"
+                className="w-full rounded-xl border border-gray-300 dark:border-gray-600 px-5 py-4 bg-white dark:bg-gray-800 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-[#a389db] dark:focus:ring-[#8959d1] text-base"
                 autoComplete="current-password"
               />
               <div className="flex justify-end">
-                <a href="#" className="text-[#11aac3] text-sm hover:underline font-medium">
+                <a href="#" className="text-[#11aac3] dark:text-[#4db8d1] text-sm hover:underline font-medium">
                   Forgot password?
                 </a>
               </div>
               <button
                 type="submit"
-                className="w-full rounded-xl bg-[#a389db] hover:bg-[#8959d1] text-white text-lg font-semibold py-4 mt-2 transition"
+                className="w-full rounded-xl bg-[#a389db] hover:bg-[#8959d1] dark:bg-[#8959d1] dark:hover:bg-[#7548c0] text-white text-lg font-semibold py-4 mt-2 transition"
               >
                 Login
               </button>
             </form>
             <div className="my-3 flex items-center">
-              <hr className="flex-1 border-gray-200" />
-              <span className="mx-4 text-gray-400 text-sm">OR</span>
-              <hr className="flex-1 border-gray-200" />
+              <hr className="flex-1 border-gray-200 dark:border-gray-700" />
+              <span className="mx-4 text-gray-400 dark:text-gray-500 text-sm">OR</span>
+              <hr className="flex-1 border-gray-200 dark:border-gray-700" />
             </div>
             {/* Google Login Button */}
             <button
-              className="w-full flex items-center justify-center gap-2 rounded-xl border border-gray-300 bg-white py-4 text-base font-semibold text-gray-900 hover:bg-gray-100 transition"
+              className="w-full flex items-center justify-center gap-2 rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 py-4 text-base font-semibold text-gray-900 dark:text-white hover:bg-gray-100 dark:hover:bg-gray-700 transition"
             >
               <svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5 mr-2" viewBox="0 0 24 24">
                 <path
@@ -93,9 +131,9 @@ export default function Login() {
               </svg>
               Continue with Google
             </button>
-            <div className="mt-8 text-center text-gray-400 text-sm">
+            <div className="mt-8 text-center text-gray-400 dark:text-gray-500 text-sm">
               Don&apos;t have an account?{" "}
-              <a href="#" className="text-[#4f27ce] font-medium underline hover:text-[#6f42c1]">
+              <a href="#" className="text-[#4f27ce] dark:text-[#a389db] font-medium underline hover:text-[#6f42c1] dark:hover:text-[#b89fe8]">
                 Sign up
               </a>
             </div>
