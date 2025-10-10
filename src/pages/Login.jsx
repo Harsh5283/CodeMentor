@@ -1,9 +1,12 @@
 import React, { useState } from "react";
+import { useNavigate } from 'react-router-dom';
 import { useDarkMode } from '../context/DarkModeContext';
 
 export default function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const navigate = useNavigate();
+  const goToSignup = () => navigate('/signup');
   
   // Use the dark mode context hook
   const { darkMode, toggleDarkMode } = useDarkMode();
@@ -133,7 +136,7 @@ export default function Login() {
             </button>
             <div className="mt-8 text-center text-gray-400 dark:text-gray-500 text-sm">
               Don&apos;t have an account?{" "}
-              <a href="#" className="text-[#4f27ce] dark:text-[#a389db] font-medium underline hover:text-[#6f42c1] dark:hover:text-[#b89fe8]">
+              <a href="#" onClick={goToSignup} className="text-[#4f27ce] dark:text-[#a389db] font-medium underline hover:text-[#6f42c1] dark:hover:text-[#b89fe8]">
                 Sign up
               </a>
             </div>

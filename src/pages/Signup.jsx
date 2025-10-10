@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { useNavigate } from 'react-router-dom';
 import { useDarkMode } from '../context/DarkModeContext';
 
 export default function Signup() {
@@ -11,6 +12,7 @@ export default function Signup() {
 
   // Use the dark mode context hook
   const { darkMode, toggleDarkMode } = useDarkMode();
+  const navigate = useNavigate();
 
   return (
     <div className="min-h-screen bg-[#f8f9fd] dark:bg-gray-900 flex items-center justify-center relative">
@@ -152,9 +154,13 @@ export default function Signup() {
           {/* Already have account */}
           <div className="mt-3 text-gray-500 dark:text-gray-400 text-sm text-center">
             Already have an account?{" "}
-            <a href="#" className="text-[#7b3fff] dark:text-purple-400 font-medium underline hover:text-[#b19fff] dark:hover:text-purple-300">
+            <button
+              type="button"
+              onClick={() => navigate('/login')}
+              className="text-[#7b3fff] dark:text-purple-400 font-medium underline hover:text-[#b19fff] dark:hover:text-purple-300"
+            >
               Log In
-            </a>
+            </button>
           </div>
         </div>
       </div>

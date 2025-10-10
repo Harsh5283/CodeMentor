@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
+import { useDarkMode } from '../context/DarkModeContext';
 
 const quiz = [
   {
@@ -10,33 +11,8 @@ const quiz = [
 export default function Quiz() {
   const [selected, setSelected] = useState(null);
   
-  // Dark mode state - always starts in light mode
-  const [darkMode, setDarkMode] = useState(false);
-
-  // Apply dark mode when state changes
-  useEffect(() => {
-    const root = document.documentElement;
-    if (darkMode) {
-      root.classList.add('dark');
-      localStorage.setItem('theme', 'dark');
-    } else {
-      root.classList.remove('dark');
-      localStorage.setItem('theme', 'light');
-    }
-  }, [darkMode]);
-
-  // Load saved theme on mount
-  useEffect(() => {
-    const savedTheme = localStorage.getItem('theme');
-    if (savedTheme === 'dark') {
-      setDarkMode(true);
-    }
-  }, []);
-
-  // Toggle dark mode
-  const toggleDarkMode = () => {
-    setDarkMode(!darkMode);
-  };
+  // Use app-wide dark mode context
+  const { darkMode, toggleDarkMode } = useDarkMode();
 
   return (
     <div className="bg-gray-50 dark:bg-gray-900 min-h-screen flex flex-col">

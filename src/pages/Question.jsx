@@ -1,4 +1,6 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
+import { useDarkMode } from '../context/DarkModeContext';
+import { useLocation, useNavigate } from 'react-router-dom';
 
 const questions = [
   "Explain the difference between HTML, CSS, and JavaScript.",
@@ -15,32 +17,17 @@ const questions = [
 const Question = () => {
   const [openIndex, setOpenIndex] = useState(null);
   
-  // Dark mode state - always starts in light mode
-  const [darkMode, setDarkMode] = useState(false);
+  // Use app-wide dark mode context
+  const { darkMode, toggleDarkMode } = useDarkMode();
+  const location = useLocation();
+  const selectedRole = location?.state?.role || 'Web Developer';
+  const navigate = useNavigate();
 
-  // Apply dark mode when state changes
-  useEffect(() => {
-    const root = document.documentElement;
-    if (darkMode) {
-      root.classList.add('dark');
-      localStorage.setItem('theme', 'dark');
-    } else {
-      root.classList.remove('dark');
-      localStorage.setItem('theme', 'light');
-    }
-  }, [darkMode]);
-
-  // Load saved theme on mount
-  useEffect(() => {
-    const savedTheme = localStorage.getItem('theme');
-    if (savedTheme === 'dark') {
-      setDarkMode(true);
-    }
-  }, []);
-
-  // Toggle dark mode
-  const toggleDarkMode = () => {
-    setDarkMode(!darkMode);
+  const goToChatbot = () => {
+    // Log for debugging; will show in browser console when clicked
+    // eslint-disable-next-line no-console
+    console.log('Question: Start Practicing clicked — navigating to /chatbot with role:', selectedRole);
+    navigate('/chatbot', { state: { role: selectedRole } });
   };
 
   const toggle = (idx) => {
@@ -119,7 +106,7 @@ const Question = () => {
         {/* Left (Accordion questions) */}
         <section className="flex-1">
           <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-7">
-            Web Developer Interview Questions
+            {selectedRole} Interview Questions
           </h1>
           <div className="flex flex-col gap-4">
             {questions.map((q, idx) => (
@@ -171,7 +158,12 @@ const Question = () => {
             <p className="text-gray-700 dark:text-gray-300 mb-6 text-sm">
               Get personalized practice tips and feedback from our AI assistant.
             </p>
-            <button className="bg-violet-600 hover:bg-violet-700 dark:bg-violet-500 dark:hover:bg-violet-600 text-white font-semibold px-5 py-3 rounded-lg shadow transition">
+            <button
+              type="button"
+              onClick={goToChatbot}
+              className="bg-violet-600 hover:bg-violet-700 dark:bg-violet-500 dark:hover:bg-violet-600 text-white font-semibold px-5 py-3 rounded-lg shadow transition"
+              data-testid="question-start-practicing"
+            >
               Start Practicing
             </button>
           </div>

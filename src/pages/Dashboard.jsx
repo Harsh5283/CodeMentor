@@ -1,4 +1,6 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
+import { useDarkMode } from '../context/DarkModeContext';
+import Navbar from "../components/Navbar";
 
 const progressData = [
   { label: "Roles Practiced", value: "3", icon: "📋", bg: "bg-blue-50 dark:bg-blue-900/30", iconColor: "text-blue-600 dark:text-blue-400" },
@@ -13,46 +15,22 @@ const recentPractice = [
 ];
 
 export default function Dashboard() {
-  // Dark mode state - always starts in light mode
-  const [darkMode, setDarkMode] = useState(false);
-
-  // Apply dark mode when state changes
-  useEffect(() => {
-    const root = document.documentElement;
-    if (darkMode) {
-      root.classList.add('dark');
-      localStorage.setItem('theme', 'dark');
-    } else {
-      root.classList.remove('dark');
-      localStorage.setItem('theme', 'light');
-    }
-  }, [darkMode]);
-
-  // Load saved theme on mount
-  useEffect(() => {
-    const savedTheme = localStorage.getItem('theme');
-    if (savedTheme === 'dark') {
-      setDarkMode(true);
-    }
-  }, []);
-
-  // Toggle dark mode
-  const toggleDarkMode = () => {
-    setDarkMode(!darkMode);
-  };
+  // Use app-wide dark mode context
+  const { darkMode, toggleDarkMode } = useDarkMode();
 
   return (
+    
     <div className="flex h-screen bg-gray-50 dark:bg-gray-900">
       {/* Sidebar */}
       <aside className="w-64 bg-white dark:bg-gray-800 border-r border-gray-200 dark:border-gray-700 flex flex-col">
         {/* User Profile */}
         <div className="p-6 flex items-center gap-3 border-b border-gray-100 dark:border-gray-700">
           <img
-            src="https://randomuser.me/api/portraits/women/65.jpg"
+            src="https://randomuser.me/api/portraits/men/65.jpg"
             alt="Sophia Carter"
             className="w-12 h-12 rounded-full object-cover"
           />
-          <span className="font-semibold text-gray-900 dark:text-white">Sophia Carter</span>
+          <span className="font-semibold text-gray-900 dark:text-white">Sid</span>
         </div>
         {/* Navigation */}
         <nav className="flex-1 py-6">
