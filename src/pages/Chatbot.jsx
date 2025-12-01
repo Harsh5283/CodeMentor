@@ -1,195 +1,146 @@
-import React, { useState } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import { useDarkMode } from '../context/DarkModeContext';
+import Navbar from "../components/Navbar.jsx";
+import Footer from "../components/Footer.jsx";
 
 const Chatbot = () => {
   const [message, setMessage] = useState("");
+  const [messages, setMessages] = useState([
+    { id: 1, from: 'bot', text: "Welcome to CodeMentor! Tell me which role you're preparing for and any areas to focus on." }
+  ]);
   const [selectedRole, setSelectedRole] = useState("Software Eng");
-  
-  // Use the dark mode context hook
+  const scrollRef = useRef(null);
+
   const { darkMode, toggleDarkMode } = useDarkMode();
 
   const roles = [
-    { id: "web-dev", name: "Web Dev", icon: "code" },
-    { id: "app-dev", name: "App Dev", icon: "mobile" },
-    { id: "ai-ml", name: "AI/ML", icon: "brain" },
-    { id: "data-analyst", name: "Data Analyst", icon: "chart" },
-    { id: "cloud-engineer", name: "Cloud Engineer", icon: "cloud" },
-    { id: "cybersecurity", name: "Cybersecurity", icon: "shield" },
-    { id: "devops", name: "DevOps", icon: "database" },
-    { id: "software-eng", name: "Software Eng", icon: "code-bracket" },
+    { id: "web-dev", name: "Web Dev", icon: "</>" },
+    { id: "app-dev", name: "App Dev", icon: "📱" },
+    { id: "ai-ml", name: "AI/ML", icon: "🤖" },
+    { id: "data-analyst", name: "Data Analyst", icon: "📊" },
+    { id: "cloud-engineer", name: "Cloud Engineer", icon: "☁️" },
+    { id: "cybersecurity", name: "Cybersecurity", icon: "🛡️" },
+    { id: "devops", name: "DevOps", icon: "⚙️" },
+    { id: "software-eng", name: "Software Eng", icon: "💻" },
   ];
 
+  // auto-scroll when messages change
+  useEffect(() => {
+    if (scrollRef.current) scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
+  }, [messages]);
+
+  const sendMessage = () => {
+    if (!message.trim()) return;
+    const userMsg = { id: Date.now(), from: 'user', text: message.trim() };
+    setMessages(prev => [...prev, userMsg]);
+    setMessage('');
+
+    // fake bot reply
+    setTimeout(() => {
+      setMessages(prev => [...prev, { id: Date.now() + 1, from: 'bot', text: `Got it — focusing on ${selectedRole}. Tip: explain trade-offs when you solve problems.` }]);
+    }, 700);
+  };
+
   return (
-    <div className="flex h-screen bg-gray-50 dark:bg-gray-900">
-      {/* Sidebar */}
-      <aside className="w-80 bg-white dark:bg-gray-800 border-r border-gray-200 dark:border-gray-700 flex flex-col">
-        {/* Logo */}
-        <div className="p-6 border-b border-gray-200 dark:border-gray-700 flex items-center gap-3">
-          <div className="w-10 h-10 bg-teal-600 dark:bg-teal-500 rounded-full flex items-center justify-center">
-            <svg className="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
-              <path d="M3 4a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1V4zM3 10a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H4a1 1 0 01-1-1v-6zM14 9a1 1 0 00-1 1v6a1 1 0 001 1h2a1 1 0 001-1v-6a1 1 0 00-1-1h-2z" />
-            </svg>
-          </div>
-          <span className="text-xl font-bold text-gray-900 dark:text-white">CodeMentor</span>
-        </div>
+    <div className={`min-h-screen flex flex-col ${darkMode ? 'bg-gray-900 text-gray-100' : 'bg-gray-50 text-gray-900'}`}>
+      <Navbar />
 
-        {/* Roles List */}
-        <div className="flex-1 overflow-y-auto p-4">
-          <nav className="space-y-1">
-            {roles.map((role) => (
-              <button
-                key={role.id}
-                onClick={() => setSelectedRole(role.name)}
-                className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg text-left transition ${
-                  selectedRole === role.name
-                    ? "bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 font-medium"
-                    : "text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
-                }`}
-              >
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
-                </svg>
-                <span>{role.name}</span>
-              </button>
-            ))}
-          </nav>
-        </div>
-
-        {/* Bottom Links */}
-        <div className="p-4 border-t border-gray-200 dark:border-gray-700 space-y-1">
-          <button className="w-full flex items-center gap-3 px-4 py-3 rounded-lg text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition">
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
-            <span>Help</span>
-          </button>
-          <button className="w-full flex items-center gap-3 px-4 py-3 rounded-lg text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition">
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-            </svg>
-            <span>Settings</span>
-          </button>
-        </div>
-      </aside>
-
-      {/* Main Chat Area */}
-      <main className="flex-1 flex flex-col bg-gray-50 dark:bg-gray-900">
-        {/* Chat Header */}
-        <header className="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 px-6 py-4 flex justify-between items-center">
+  <div className="min-h-[calc(100vh-4rem)] flex overflow-hidden">
+        {/* Sidebar */}
+        <aside className="w-70 bg-gradient-to-b from-gray-800 to-gray-900 text-gray-100 p-4 flex flex-col gap-4 border-r border-gray-800">
           <div className="flex items-center gap-3">
-            <img
-              src="https://api.dicebear.com/7.x/avataaars/svg?seed=ai-assistant"
-              alt="AI Assistant"
-              className="w-10 h-10 rounded-full bg-gray-200 dark:bg-gray-600"
-            />
+            <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-indigo-500 to-purple-600 flex items-start shadow-lg">
+              <svg className="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 2L2 7l10 5 10-5-10-5z" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round"/></svg>
+            </div>
             <div>
-              <h2 className="font-semibold text-gray-900 dark:text-white">AI Assistant</h2>
-              <span className="text-xs text-green-600 dark:text-green-400">Online</span>
-            </div>
-          </div>
-          
-          {/* Dark Mode Toggle Button */}
-          <button 
-            onClick={toggleDarkMode}
-            type="button"
-            className="p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-full transition-colors"
-            aria-label="Toggle dark mode"
-          >
-            {darkMode ? (
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                fill="none"
-                viewBox="0 0 24 24"
-                strokeWidth={1.5}
-                stroke="currentColor"
-                className="w-6 h-6 text-yellow-400"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z"
-                />
-              </svg>
-            ) : (
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                fill="none"
-                viewBox="0 0 24 24"
-                strokeWidth={1.5}
-                stroke="currentColor"
-                className="w-6 h-6 text-gray-700"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z"
-                />
-              </svg>
-            )}
-          </button>
-        </header>
-
-        {/* Chat Messages */}
-        <div className="flex-1 overflow-y-auto p-6 space-y-6">
-          {/* AI Message */}
-          <div className="flex gap-3">
-            <img
-              src="https://api.dicebear.com/7.x/avataaars/svg?seed=ai-assistant"
-              alt="AI"
-              className="w-10 h-10 rounded-full bg-gray-200 dark:bg-gray-600"
-            />
-            <div className="flex-1">
-              <div className="bg-white dark:bg-gray-800 rounded-2xl rounded-tl-none p-4 shadow-sm dark:shadow-lg max-w-2xl">
-                <p className="text-gray-800 dark:text-gray-200">
-                  Welcome to CodeMentor! I'm here to help you prepare for your software engineering interviews. To get started, tell me about the specific role you're targeting and any particular areas you'd like to focus on.
-                </p>
-              </div>
+              <div className="text-sm font-semibold">AI Assistant</div>
+              <div className="text-xs text-gray-400">Smart practice & interview prep</div>
             </div>
           </div>
 
-          {/* User Message */}
-          <div className="flex gap-3 justify-end">
-            <div className="flex-1 flex justify-end">
-              <div className="bg-blue-600 dark:bg-blue-500 rounded-2xl rounded-tr-none p-4 shadow-sm max-w-2xl">
-                <p className="text-white">
-                  I'm preparing for a Software Engineer role at a tech company. I'd like to focus on data structures and algorithms, as well as system design.
-                </p>
-              </div>
-            </div>
-            <img
-              src="https://randomuser.me/api/portraits/men/32.jpg"
-              alt="You"
-              className="w-10 h-10 rounded-full"
-            />
+          <div className="mt-3">
+            <h4 className="text-xs text-gray-400 uppercase tracking-wider mb-2">Roles</h4>
+            <nav className="space-y-2">
+              {roles.map(r => (
+                <button
+                  key={r.id}
+                  onClick={() => setSelectedRole(r.name)}
+                  className={`w-full flex items-center justify-start gap-3 px-3 py-2 rounded-lg transition-all text-sm ${selectedRole === r.name ? 'bg-gray-700 text-white shadow' : 'text-gray-300 hover:bg-gray-700/40'}`}
+                >
+                  <span className="w-6 text-center text-sm">{r.icon}</span>
+                  <span className="truncate">{r.name}</span>
+                </button>
+              ))}
+            </nav>
           </div>
-        </div>
 
-        {/* Input Area */}
-        <div className="bg-white dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700 p-6">
-          <div className="flex gap-3 max-w-4xl mx-auto">
-            <input
-              type="text"
-              placeholder="Type your message..."
-              value={message}
-              onChange={(e) => setMessage(e.target.value)}
-              className="flex-1 px-6 py-4 border border-gray-300 dark:border-gray-600 rounded-full bg-white dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 dark:focus:ring-blue-400"
-            />
-            <button className="bg-blue-600 hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-600 text-white px-8 py-4 rounded-full font-semibold shadow-lg transition">
-              Send
+          <div className="mt-auto space-y-2">
+            <button className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-sm text-gray-300 hover:bg-gray-700/30 transition">
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8m-9 13V11"/></svg>
+              <span>Help</span>
+            </button>
+            <button className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-sm text-gray-300 hover:bg-gray-700/30 transition">
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" d="M12 8v4l3 3"/></svg>
+              <span>Settings</span>
             </button>
           </div>
-          
-          {/* Footer Links */}
-          <div className="mt-4 flex justify-center gap-6 text-xs text-gray-500 dark:text-gray-400">
-            <a href="#" className="hover:text-gray-700 dark:hover:text-gray-300">FAQs</a>
-            <span>|</span>
-            <a href="#" className="hover:text-gray-700 dark:hover:text-gray-300">Terms of Service</a>
-            <span>|</span>
-            <a href="#" className="hover:text-gray-700 dark:hover:text-gray-300">Provide Feedback</a>
+        </aside>
+
+        {/* Chat area */}
+        <main className="flex-1 flex flex-col">
+          <div className="flex items-start justify-between px-6 py-4 border-b border-gray-800/60 bg-gradient-to-b from-transparent to-gray-800/5">
+            <div className="flex items-start gap-4">
+              <div className="w-12 h-12 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center shadow-md">
+                <svg className="w-6 h-6 text-white" viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z"/></svg>
+              </div>
+              <div>
+                <div className="font-semibold">AI Assistant</div>
+                <div className="text-xs text-gray-400">Role: <span className="text-indigo-300">{selectedRole}</span></div>
+              </div>
+            </div>
           </div>
-        </div>
-      </main>
+
+          <div ref={scrollRef} className="flex-1 overflow-y-auto p-6 space-y-4 bg-gradient-to-b from-transparent to-gray-900/5">
+            <div className="max-w-3xl mx-auto">
+              {messages.map(m => (
+                <div key={m.id} className={`flex items-start gap-3 ${m.from === 'user' ? 'justify-end' : 'justify-start'}`}>
+                  {m.from === 'bot' && (
+                    <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=ai-assistant" alt="bot" className="w-10 h-10 rounded-full" />
+                  )}
+
+                  <div className={`max-w-xl break-words px-4 py-3 rounded-2xl shadow-sm ${m.from === 'user' ? 'bg-indigo-600 text-white rounded-br-none' : 'bg-gray-800 text-gray-100 rounded-bl-none'}`}>
+                    <div className="text-sm leading-relaxed whitespace-pre-wrap">{m.text}</div>
+                  </div>
+
+                  {m.from === 'user' && (
+                    <img src="https://randomuser.me/api/portraits/men/32.jpg" alt="you" className="w-9 h-9 rounded-full" />
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="px-6 py-4 border-t border-gray-800/60 bg-gradient-to-t from-gray-900/5 to-transparent">
+            <div className="max-w-3xl mx-auto flex items-center gap-3">
+              <input
+                type="text"
+                placeholder="Ask about algorithms, systems design, or interview tips..."
+                value={message}
+                onChange={(e) => setMessage(e.target.value)}
+                onKeyDown={(e) => { if (e.key === 'Enter') sendMessage(); }}
+                className="flex-1 rounded-full bg-gray-800/60 placeholder-gray-400 text-white px-5 py-3 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition"
+              />
+              <button onClick={sendMessage} className="inline-flex items-center gap-2 bg-indigo-500 hover:bg-indigo-600 text-white px-5 py-3 rounded-full shadow-lg transition">
+                <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M2 12l20-8-8 20-4-9-8-3z" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>
+                <span className="text-sm font-semibold">Send</span>
+              </button>
+            </div>
+
+          </div>
+        </main>
+      </div>
+
+      <Footer />
     </div>
   );
 };

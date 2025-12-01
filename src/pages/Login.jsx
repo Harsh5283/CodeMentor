@@ -1,6 +1,9 @@
 import React, { useState } from "react";
 import { useNavigate } from 'react-router-dom';
 import { useDarkMode } from '../context/DarkModeContext';
+import { loginUser, setAuthToken } from '../services/api';
+import loginImg from '../assets/undraw_authentication_1evl.svg';
+import { useAuth } from '../context/Authcontext.jsx';
 
 export default function Login() {
   const [email, setEmail] = useState("");
@@ -10,6 +13,27 @@ export default function Login() {
   
   // Use the dark mode context hook
   const { darkMode, toggleDarkMode } = useDarkMode();
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+  const { login } = useAuth();
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setError('');
+    try {
+      setLoading(true);
+      const data = await loginUser({ email, password });
+      setLoading(false);
+      if (data && data.token) {
+        setAuthToken(data.token);
+        login(data.user || { name: 'User' }, data.token);
+      }
+      // After successful login, redirect to landing page
+      navigate('/');
+    } catch (err) {
+      setLoading(false);
+      setError(err.message || 'Login failed');
+    }
+  };
   return (
     <div className="min-h-screen bg-[#f8f9fd] dark:bg-gray-900 flex flex-col">
       {/* Header */}
@@ -59,10 +83,11 @@ export default function Login() {
 
       {/* Content */}
       <main className="flex flex-1 items-stretch">
-        {/* Left Side Block */}
+        {/* Left Side Block with illustration */}
         <section className="w-1/2 min-h-full bg-[#d4cbe1] dark:bg-gradient-to-b dark:from-purple-900 dark:to-purple-800 flex flex-col justify-center items-center text-center px-4">
-          <div className="max-w-lg mx-auto">
-            <h1 className="text-4xl font-bold text-white mb-6 leading-tight">
+          <div className="max-w-lg mx-auto flex flex-col items-center">
+            <img src={loginImg} alt="Authentication illustration" className="mb-6 max-w-[80%] h-auto" />
+            <h1 className="text-4xl font-bold text-white mb-4 leading-tight">
               Unlock Your Interview Potential
             </h1>
             <p className="text-lg text-white opacity-90 max-w-md mx-auto">
@@ -76,7 +101,7 @@ export default function Login() {
           <div className="max-w-md mx-auto w-full">
             <h2 className="text-3xl font-bold text-gray-900 dark:text-white mb-2 mt-2">Welcome Back!</h2>
             <p className="text-gray-400 dark:text-gray-500 mb-4">Log in to continue your journey.</p>
-            <form className="space-y-5 mb-2">
+            <form className="space-y-5 mb-2" onSubmit={handleSubmit}>
               <input
                 type="email"
                 placeholder="Email"
@@ -100,10 +125,12 @@ export default function Login() {
               </div>
               <button
                 type="submit"
-                className="w-full rounded-xl bg-[#a389db] hover:bg-[#8959d1] dark:bg-[#8959d1] dark:hover:bg-[#7548c0] text-white text-lg font-semibold py-4 mt-2 transition"
+                disabled={loading}
+                className="w-full rounded-xl bg-[#a389db] hover:bg-[#8959d1] dark:bg-[#8959d1] dark:hover:bg-[#7548c0] text-white text-lg font-semibold py-4 mt-2 transition disabled:opacity-60"
               >
-                Login
+                {loading ? 'Logging in...' : 'Login'}
               </button>
+              {error && <div className="text-red-500 text-sm mt-2">{error}</div>}
             </form>
             <div className="my-3 flex items-center">
               <hr className="flex-1 border-gray-200 dark:border-gray-700" />

@@ -1,6 +1,9 @@
 import React, { useState } from "react";
 import { useNavigate } from 'react-router-dom';
 import { useDarkMode } from '../context/DarkModeContext';
+import { signupUser, setAuthToken } from '../services/api';
+import signupImg from '../assets/undraw_ai-response_gaip.svg';
+import { useAuth } from '../context/Authcontext.jsx';
 
 export default function Signup() {
   const [form, setForm] = useState({
@@ -13,6 +16,9 @@ export default function Signup() {
   // Use the dark mode context hook
   const { darkMode, toggleDarkMode } = useDarkMode();
   const navigate = useNavigate();
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+  const { login } = useAuth();
 
   return (
     <div className="min-h-screen bg-[#f8f9fd] dark:bg-gray-900 flex items-center justify-center relative">
@@ -57,9 +63,9 @@ export default function Signup() {
       </button>
 
       <div className="w-full max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-2 rounded-3xl shadow-2xl overflow-hidden bg-white dark:bg-gray-800">
-        {/* Left Gradient Panel */}
-        <div className="hidden md:block bg-gradient-to-b from-white to-[#b19fff] dark:from-gray-800 dark:to-purple-900 p-0 min-h-[600px]">
-          {/* Empty gradient hero for branding or illustration */}
+        {/* Left Gradient Panel with illustration */}
+        <div className="hidden md:flex items-center justify-center bg-gradient-to-b from-white to-[#b19fff] dark:from-gray-800 dark:to-purple-900 p-6 min-h-[600px]">
+          <img src={signupImg} alt="Signup illustration" className="max-w-[85%] h-auto" />
         </div>
         {/* Right Signup Form */}
         <div className="flex flex-col justify-center px-8 py-14">
@@ -70,7 +76,32 @@ export default function Signup() {
           <p className="text-gray-500 dark:text-gray-400 mb-7 text-base">
             Create your account to unlock your full potential.
           </p>
-          <form className="space-y-5">
+          <form className="space-y-5" onSubmit={async (e) => {
+            e.preventDefault();
+            setError('');
+            if (form.password !== form.confirm) {
+              setError('Passwords do not match');
+              return;
+            }
+            try {
+              setLoading(true);
+              const data = await signupUser({ name: form.name, email: form.email, password: form.password });
+              setLoading(false);
+              // If backend returned a token and user, log the user in immediately
+              if (data && data.token) {
+                setAuthToken(data.token);
+                login(data.user, data.token);
+                // after signup, redirect to landing page (show authenticated navbar)
+                navigate('/');
+                return;
+              }
+              // Otherwise redirect to login
+              navigate('/login');
+            } catch (err) {
+              setLoading(false);
+              setError(err.message || 'Signup failed');
+            }
+          }}>
             <div>
               <label className="block text-gray-600 dark:text-gray-300 text-sm font-medium mb-1">Name</label>
               <input
@@ -117,10 +148,12 @@ export default function Signup() {
             </div>
             <button
               type="submit"
-              className="w-full rounded-xl bg-gradient-to-r from-[#7b3fff] to-[#b19fff] hover:from-[#6b34ea] hover:to-[#a18ff8] dark:from-purple-600 dark:to-purple-500 dark:hover:from-purple-700 dark:hover:to-purple-600 text-white text-lg font-semibold py-4 mt-2 transition mb-3"
+              disabled={loading}
+              className="w-full rounded-xl bg-gradient-to-r from-[#7b3fff] to-[#b19fff] hover:from-[#6b34ea] hover:to-[#a18ff8] dark:from-purple-600 dark:to-purple-500 dark:hover:from-purple-700 dark:hover:to-purple-600 text-white text-lg font-semibold py-4 mt-2 transition mb-3 disabled:opacity-60"
             >
-              Create Account
+              {loading ? 'Creating...' : 'Create Account'}
             </button>
+            {error && <div className="text-red-500 text-sm">{error}</div>}
           </form>
           <div className="my-6 flex items-center">
             <hr className="flex-1 border-gray-200 dark:border-gray-600" />

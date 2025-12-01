@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import Navbar from '../components/Navbar.jsx';
 import Footer from '../components/Footer.jsx';
 import { useDarkMode } from '../context/DarkModeContext.jsx';
+import { useAuth } from '../context/Authcontext.jsx';
 import Card from '../components/Card.jsx';
 
 const LandingPage = () => {
@@ -11,6 +12,8 @@ const LandingPage = () => {
 
   const goToLogin = () => navigate('/login');
   const goToSignup = () => navigate('/signup');
+
+  const { isAuthenticated } = useAuth();
 
   const roles = [
   {
@@ -163,7 +166,10 @@ const LandingPage = () => {
               bgColor={role.bgColor}
               iconColor={role.iconColor}
               buttonColor={role.buttonColor}
-              onClick={() => navigate('/questions', { state: { role: role.title } })}
+              onClick={() => {
+                if (!isAuthenticated) return navigate('/login');
+                navigate('/questions', { state: { role: role.title } });
+              }}
             />
           ))}
         </div>
